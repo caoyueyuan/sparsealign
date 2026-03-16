@@ -46,13 +46,18 @@ class BaseCAV:
         repr_str += f'data={self.data.keys()})'
         return repr_str
 
+#坐标转换
     def apply_transform(self):
+        # 如果是自车，不需要转换（或者说是单位矩阵变换）
         if self.is_ego:
             transform = torch.eye(4).to(self.lidar_pose.device)
         else:
-            # cav to ego
+            # cav to ego (协同车 -> 自车)
+            # 获取自车发来的请求信息（其中包含自车位姿）
             request = self.data['received_request']
+            # 计算相对变换矩阵： T_cav_to_ego = T_ego^(-1) @ T_cav
             transform = request['lidar_pose'].inverse() @ self.lidar_pose
+        # 调用工具类 DOP (DataOnlineProcessor) 执行具体的点云旋转和平移
         DOP.cav_aug_transform(self.data, transform, self.data['augment_params'],
                               apply_to=self.prepare_data_keys)
 
@@ -69,9 +74,11 @@ class BaseCAV:
         else:
             return False
 
+#自车向外发送请求，通常包含自车的位姿（lidar_pose），告诉别人“我在哪里，请把数据发给我”。
     def get_request_cpm(self):
         return {'lidar_pose': self.lidar_pose}
 
+#协同车回复数据，通常是处理后的点云（points）或特征
     def get_response_cpm(self):
         cpm = {}
         for k in ['points']:
@@ -79,17 +86,19 @@ class BaseCAV:
                 cpm[k] = self.data[k]
         return cpm
 
+#接收并存储这些数据到 self.data 中
     def receive_request(self, request):
         self.data['received_request'] = request
 
     def receive_response(self, response):
         self.data['received_response'] = response
 
+#前向传播流水线
     def forward(self, tasks, training_mode, **kwargs):
-        self.forward_localization(tasks, training_mode, **kwargs)
-        self.forward_local(tasks, training_mode, **kwargs)
-        self.forward_fusion(tasks, training_mode, **kwargs)
-        self.forward_head(tasks, training_mode, **kwargs)
+        self.forward_localization(tasks, training_mode, **kwargs)     #定位（如果需要修正位姿）
+        self.forward_local(tasks, training_mode, **kwargs)            #本地感知（提取特征）
+        self.forward_fusion(tasks, training_mode, **kwargs)           #融合（与来自其他车的数据融合）
+        self.forward_head(tasks, training_mode, **kwargs)             #检测头（输出结果）
         return tasks
 
     def forward_localization(self, tasks, training_mode, **kwargs):

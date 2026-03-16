@@ -6,6 +6,12 @@ def parse_opv2v_paths(cfgs):
             "data": "/home/yuan/data/OPV2Va",
             "meta": "/home/yuan/data/OPV2Va/meta"
         },
+        "default": {
+            # 你的 WSL 路径
+            "data": "/mnt/e/cyy/data/OPV2V", 
+            # 这里的 meta 暂时也指向同一个地方，防止报错
+            "meta": "/mnt/e/cyy/data/OPV2V"   
+        },
     }
     name = socket.gethostname()
     if name not in path_map:

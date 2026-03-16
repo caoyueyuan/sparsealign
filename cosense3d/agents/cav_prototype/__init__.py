@@ -13,3 +13,5 @@ def get_prototype(module_full_path: str):
     cls_obj = getattr(module, cls_name, None)
     assert cls_obj is not None, f'Class \'{module_name}\' not found.'
     return cls_obj
+
+#辅助函数：根据输入的字符串路径，动态导入对应的模块（Module），并提取出具体的类（Class）

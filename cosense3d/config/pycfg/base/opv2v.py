@@ -65,9 +65,9 @@ def get_opv2v_cfg(seq_len, voxel_size, latency=0, load_attributes=['xyz', 'inten
     return dict(
         name='opv2v',
         dataset='temporal_cosense',
-        meta_path='opv2v',
-        data_path='opv2v',
-        enable_split_sub_folder=False,
+        meta_path='/mnt/e/cyy/data/OPV2V',
+        data_path='/mnt/e/cyy/data/OPV2V',
+        enable_split_sub_folder=True,
         DetectionBenchmark='Car',
         data_info=data_info,
         lidar_range=point_cloud_range,
