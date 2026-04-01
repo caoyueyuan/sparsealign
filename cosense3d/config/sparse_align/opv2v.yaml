@@ -6,7 +6,7 @@ TRAIN:
   wandb_account: 'opheliayuan'
   log_every: 10
   max_epoch: 50
-  gpus: 0
+  gpus: 1
   hooks: 'pycfg.base.hooks.train_hooks'
   optimizer:
     lr: 0.0002
